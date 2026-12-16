@@ -4,7 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import useSWR from 'swr';
 import {BedSingle, RefreshCw, UserRoundPlus, ExternalLink, X, Armchair, Check, TriangleAlert} from 'lucide-react';
 import {capacity,demoPassenger,type Passenger,type Snapshot} from '../passengers';
-import {Face} from './art';
+import {Face,PassengerFace} from './art';
 
 const clock = (time:number|string,date=false)=>new Date(time).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',timeStyle:'medium',...(date?{dateStyle:'short'}:{})});
 
@@ -111,14 +111,14 @@ export default function Boarding({demo,form}:{demo:boolean;form:string}){
             const person=visible.find(entry=>entry.seatNumber===number);
             return <button key={number} disabled={!person} className={`seat ${person?person.id===latest?.id?'latest':'taken':''}`} onClick={()=>{select(person);dialog.current?.showModal()}}>
               <small>{String(number).padStart(2,'0')}</small>
-              {person?<><Face seed={number-1}/><span>{person.fullName}</span></>:<BedSingle aria-label="Trống"/>}
+              {person?<><PassengerFace person={person}/><span>{person.fullName}</span></>:<BedSingle aria-label="Trống"/>}
             </button>;
           })}</div>
         </div>)}</div>
         <Cabin open={!!active && !!moving && active.seatNumber<=capacity}/>
         <div className="stripe"><span>★</span> THANH TÂN <span>★</span></div>
         <div className="wheel rear"/><div className="wheel front"/>
-        {active && moving && active.seatNumber<=capacity && <div key={active.id} className="walker"><strong>{active.fullName}</strong><Face seed={active.seatNumber-1}/><i/></div>}
+        {active && moving && active.seatNumber<=capacity && <div key={active.id} className="walker"><strong>{active.fullName}</strong><PassengerFace person={active}/><i/></div>}
       </div>
       <div className="legend"><span>Đã lên xe</span><span>Mới nhất</span><span>Chỗ trống</span></div>
     </section>
@@ -129,7 +129,7 @@ export default function Boarding({demo,form}:{demo:boolean;form:string}){
       <progress max={capacity} value={count} aria-label="Tiến độ đăng ký"/>
       <div className="free">{snapshot && (full?'Chuyến xe đã đủ hành khách!':<><Armchair size={18}/> Còn {capacity-count} chỗ trống</>)}</div>
       <div className="message" aria-live="polite">
-        {error?<span role="alert"><TriangleAlert size={17}/> {error.message || 'Mất kết nối'}. Đang thử lại.</span>:!snapshot?'Đang tải danh sách…':active?<strong>{moving?`${active.fullName} đang ${active.seatNumber>capacity?'vào danh sách chờ':'lên xe'}…`:`Chào mừng ${active.fullName}!`}</strong>:<>{latest?<div className="newest"><Face seed={latest.seatNumber-1}/><span>{visible.length>capacity?'Mới vào danh sách chờ':'Hành khách mới nhất'}<strong>{latest.fullName}</strong></span></div>:<strong>Bạn sẽ là người đầu tiên?</strong>}{!full && <div className="waiting">Đang chờ hành khách tiếp theo<span>…</span></div>}</>}
+        {error?<span role="alert"><TriangleAlert size={17}/> {error.message || 'Mất kết nối'}. Đang thử lại.</span>:!snapshot?'Đang tải danh sách…':active?<strong>{moving?`${active.fullName} đang ${active.seatNumber>capacity?'vào danh sách chờ':'lên xe'}…`:`Chào mừng ${active.fullName}!`}</strong>:<>{latest?<div className="newest"><PassengerFace person={latest}/><span>{visible.length>capacity?'Mới vào danh sách chờ':'Hành khách mới nhất'}<strong>{latest.fullName}</strong></span></div>:<strong>Bạn sẽ là người đầu tiên?</strong>}{!full && <div className="waiting">Đang chờ hành khách tiếp theo<span>…</span></div>}</>}
       </div>
       {link && <a className="cta" href={link} target="_blank" rel="noopener noreferrer" title="Mở Google Form trong tab mới"><span>{full?'Đăng ký chờ':'Đăng ký lên xe'}<small>Google Form</small></span><ExternalLink size={18}/></a>}
       {demo && <button className={link?'extra':'cta'} onClick={simulate}><UserRoundPlus/> Mô phỏng đăng ký</button>}
@@ -137,6 +137,6 @@ export default function Boarding({demo,form}:{demo:boolean;form:string}){
       {full && <div className="confetti" aria-hidden="true">{Array.from({length:22},(_,index)=><i key={index} style={{left:`${index*47%100}%`,animationDelay:`${index*.06}s`}}/>)}</div>}
     </section>
     {visible.length>capacity && <aside><strong>Danh sách chờ ({visible.length-capacity})</strong>{visible.slice(capacity).map(person=><button key={person.id} onClick={()=>{select(person);dialog.current?.showModal()}}>{person.seatNumber-capacity}. {person.fullName}</button>)}</aside>}
-    <dialog ref={dialog}><button className="close" aria-label="Đóng" onClick={()=>dialog.current?.close()}><X/></button>{selected && <><Face seed={selected.seatNumber-1}/><h2>{selected.fullName}</h2><p><Check/>{selected.seatNumber>capacity?'Danh sách chờ':`Giường ${selected.seatNumber}`}</p>Đăng ký lúc {clock(selected.registeredAt,true)}</>}</dialog>
+    <dialog ref={dialog}><button className="close" aria-label="Đóng" onClick={()=>dialog.current?.close()}><X/></button>{selected && <><PassengerFace person={selected}/><h2>{selected.fullName}</h2><p><Check/>{selected.seatNumber>capacity?'Danh sách chờ':`Giường ${selected.seatNumber}`}{selected.gender && ` · ${selected.gender}`}</p>Đăng ký lúc {clock(selected.registeredAt,true)}</>}</dialog>
   </>;
 }

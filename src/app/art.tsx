@@ -1,9 +1,17 @@
-export function Face({seed}:{seed:number}) {
+import {UserRound} from 'lucide-react';
+import type {Passenger} from '../passengers';
+
+export function PassengerFace({person}:{person:Passenger}){
+  if(!person.gender && !person.id.startsWith('demo-')) return <UserRound className="face" aria-label="Chưa rõ giới tính"/>;
+  return <Face seed={person.seatNumber-1} gender={person.gender}/>;
+}
+
+export function Face({seed,gender}:{seed:number;gender?:Passenger['gender']}) {
   const hair=['#512f25','#282629','#663726','#38241e','#352124'][seed%5];
   const skin=['#ffce98','#ffc38c','#ffdbac','#ecac75'][seed%4];
   const shirt=['#ed7454','#3395ac','#f4a62e','#549e76','#a68bcf','#e46280'][seed%6];
-  const long=[0,2,4,6,7,9,11,13,15,17,18,20,22,24,26,28,30,32,35,36,37,38,40].includes(seed%42);
-  return <svg viewBox="0 0 60 60" aria-hidden="true" className="face">
+  const long=gender?gender==='Nữ':[0,2,4,6,7,9,11,13,15,17,18,20,22,24,26,28,30,32,35,36,37,38,40].includes(seed%42);
+  return <svg viewBox="0 0 60 60" aria-hidden={!gender} aria-label={gender} role="img" className="face">
     {long && <path fill={hair} d="M10 24Q10 3 30 3T50 24L55 48Q30 58 5 48Z"/>}
     {long && seed%3===0 && <circle fill={hair} cx="31" cy="9" r="9"/>}
     <path fill={shirt} stroke="#503127" strokeWidth="1.5" d="M10 58Q12 41 30 42T50 58Q30 62 10 58"/>

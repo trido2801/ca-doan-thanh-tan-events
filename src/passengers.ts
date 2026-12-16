@@ -1,6 +1,7 @@
 export interface Passenger {
   id: string;
   fullName: string;
+  gender?: 'Nam' | 'Nữ';
   registeredAt: string;
   seatNumber: number;
 }
