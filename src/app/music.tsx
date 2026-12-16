@@ -8,7 +8,7 @@ export default function Music(){
   const [playing,setPlaying]=useState(false);
   const [failed,setFailed]=useState(false);
   const action=failed?'Thử phát lại':playing?'Dừng nhạc':'Phát nhạc';
-  const label=`${action}: Vẹn Nguyên Tình Lân Ái`;
+  const label=`${action}: Đà Lạt Gọi Ca Đoàn`;
 
   useEffect(()=>{
     const track=audio.current;
@@ -41,7 +41,7 @@ export default function Music(){
     <button type="button" className="music" title={label} aria-label={label} onClick={toggle}>
       {failed?<RotateCw/>:playing?<Square fill="currentColor"/>:<Music2/>}{action}
     </button>
-    <audio ref={audio} src="/ven-nguyen-tinh-lan-ai.mp3" preload="none" loop
+    <audio ref={audio} src="/da-lat-goi-ca-doan.mp3" preload="none" loop
       onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onError={()=>setFailed(true)}/>
   </>;
 }
