@@ -4,7 +4,7 @@ import type {Snapshot} from '../../../passengers';
 
 const payload = z.object({
   form: z.string().optional(),
-  rows: z.array(z.object({fullName: z.string().trim().min(1), registeredAt: z.iso.datetime({offset:true}), gender:z.enum(['Nam','Nữ']).optional()}))
+  rows: z.array(z.object({fullName: z.string().trim().min(1), registeredAt: z.iso.datetime({offset:true}), gender:z.enum(['Nam','Nữ']).optional(),note:z.string().trim().nullish()}))
 });
 
 function sourceUrl(endpoint = '') {
@@ -14,13 +14,13 @@ function sourceUrl(endpoint = '') {
   const sheet = new URL(endpoint);
   const gid = sheet.searchParams.get('gid') ?? new URLSearchParams(sheet.hash.slice(1)).get('gid') ?? '902735470';
   if (!/^\d+$/.test(gid)) return;
-  return new URL(`https://docs.google.com/spreadsheets/d/${match[1]}/gviz/tq?gid=${gid}&tq=select%20A,B,D&headers=1&tqx=out:json`);
+  return new URL(`https://docs.google.com/spreadsheets/d/${match[1]}/gviz/tq?gid=${gid}&tq=select%20A,B,D,F&headers=1&tqx=out:json`);
 }
 
 const sheetResult = z.object({
   status:z.literal('ok'),
   table:z.object({
-    cols:z.tuple([z.object({label:z.literal('Timestamp')}),z.object({label:z.literal('Họ và Tên')}),z.object({label:z.literal('Giới tính')})]),
+    cols:z.tuple([z.object({label:z.literal('Timestamp')}),z.object({label:z.literal('Họ và Tên')}),z.object({label:z.literal('Giới tính')}),z.object({label:z.literal('Ghi chú')})]),
     rows:z.array(z.object({c:z.array(z.object({v:z.string().nullable()}).nullable())}))
   })
 });
@@ -39,7 +39,7 @@ function readSheet(text:string) {
     const registeredAt = new Date(Date.UTC(year,month,day,hour-7,minute,second,ms)).toISOString();
     const value = cells[2]?.v?.trim().normalize().toLowerCase();
     const gender = value==='nam'?'Nam':value==='nữ'?'Nữ':undefined;
-    return [{fullName,registeredAt,gender}];
+    return [{fullName,registeredAt,gender,note:cells[3]?.v}];
   })};
 }
 
@@ -49,12 +49,13 @@ async function load(endpoint: URL): Promise<Snapshot> {
   const {rows,form} = payload.parse(endpoint.hostname==='docs.google.com' ? readSheet(await response.text()) : await response.json());
   const link = process.env.GOOGLE_FORM_URL || form || '';
   const repeats = new Map<string,number>();
-  const passengers = rows.sort((first,second)=>Date.parse(first.registeredAt)-Date.parse(second.registeredAt)).map(({registeredAt,fullName,gender},index)=>{
+  const passengers = rows.sort((first,second)=>Date.parse(first.registeredAt)-Date.parse(second.registeredAt)).map(({registeredAt,fullName,gender,note},index)=>{
     const key = `${Date.parse(registeredAt)}:${fullName}`;
     const occurrence = repeats.get(key) ?? 0;
     repeats.set(key,occurrence+1);
     const id = createHash('sha256').update(JSON.stringify([key,occurrence])).digest('hex');
-    return {id,fullName,gender,registeredAt,seatNumber:index+1};
+    const publicNote = note && !/@|\d(?:[\s().+-]*\d){7}/.test(note) ? note : undefined;
+    return {id,fullName,gender,note:publicNote,registeredAt,seatNumber:index+1};
   });
   return {passengers,updated:Date.now(),form:/^https:\/\/(forms\.gle\/|docs\.google\.com\/forms\/)/.test(link) ? link : ''};
 }

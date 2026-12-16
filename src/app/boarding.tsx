@@ -111,7 +111,7 @@ export default function Boarding({demo,form}:{demo:boolean;form:string}){
             const person=visible.find(entry=>entry.seatNumber===number);
             return <button key={number} disabled={!person} className={`seat ${person?person.id===latest?.id?'latest':'taken':''}`} onClick={()=>{select(person);dialog.current?.showModal()}}>
               <small>{String(number).padStart(2,'0')}</small>
-              {person?<><PassengerFace person={person}/><span>{person.fullName}</span></>:<BedSingle aria-label="Trống"/>}
+              {person?<><PassengerFace person={person}/>{person.note && <div className="seat-quote" title="Bấm để xem toàn bộ lời nhắn"><p>“{person.note}”</p></div>}<span>{person.fullName}</span></>:<BedSingle aria-label="Trống"/>}
             </button>;
           })}</div>
         </div>)}</div>
@@ -137,6 +137,15 @@ export default function Boarding({demo,form}:{demo:boolean;form:string}){
       {full && <div className="confetti" aria-hidden="true">{Array.from({length:22},(_,index)=><i key={index} style={{left:`${index*47%100}%`,animationDelay:`${index*.06}s`}}/>)}</div>}
     </section>
     {visible.length>capacity && <aside><strong>Danh sách chờ ({visible.length-capacity})</strong>{visible.slice(capacity).map(person=><button key={person.id} onClick={()=>{select(person);dialog.current?.showModal()}}>{person.seatNumber-capacity}. {person.fullName}</button>)}</aside>}
-    <dialog ref={dialog}><button className="close" aria-label="Đóng" onClick={()=>dialog.current?.close()}><X/></button>{selected && <><PassengerFace person={selected}/><h2>{selected.fullName}</h2><p><Check/>{selected.seatNumber>capacity?'Danh sách chờ':`Giường ${selected.seatNumber}`}{selected.gender && ` · ${selected.gender}`}</p>Đăng ký lúc {clock(selected.registeredAt,true)}</>}</dialog>
+    <dialog ref={dialog} className="passenger-detail">
+      <button className="close" aria-label="Đóng" onClick={()=>dialog.current?.close()}><X/></button>
+      {selected && <>
+        <PassengerFace person={selected}/>
+        {selected.note && <blockquote className="speech"><div tabIndex={0}>“{selected.note}”</div></blockquote>}
+        <h2>{selected.fullName}</h2>
+        <p><Check/>{selected.seatNumber>capacity?'Danh sách chờ':`Giường ${selected.seatNumber}`}{selected.gender && ` · ${selected.gender}`}</p>
+        Đăng ký lúc {clock(selected.registeredAt,true)}
+      </>}
+    </dialog>
   </>;
 }
