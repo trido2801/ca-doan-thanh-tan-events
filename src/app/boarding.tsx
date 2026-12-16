@@ -96,12 +96,13 @@ export default function Boarding({demo,form}:{demo:boolean;form:string}){
   const full=count===capacity;
   const link=form||snapshot?.form;
   const status=demo?'Danh sách mẫu':error?'NGOẠI TUYẾN':snapshot?'LIVE':'ĐANG TẢI';
+  const statusClass=status==='LIVE'?'live':'off';
   function simulate(){
     update(true);
     if(!full && matchMedia('(max-width:960px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches)coach.current?.scrollIntoView({block:'end',behavior:'smooth'});
   }
   return <>
-    {compact && <button className="compact" onClick={()=>ticket.current?.scrollIntoView({block:'center'})}>{status} · {snapshot?count:'--'}/{capacity} {active && `· ${moving?'Đang đón':'Chào mừng'} ${active.fullName}`}</button>}
+    {compact && <button className={`compact ${statusClass}`} onClick={()=>ticket.current?.scrollIntoView({block:'center'})}>{status} · {snapshot?count:'--'}/{capacity} {active && `· ${moving?'Đang đón':'Chào mừng'} ${active.fullName}`}</button>}
     <section ref={coach} className="coach" aria-label="Xe giường nằm">
       <div className="bus">
         <div className="berths">{[0,1].map(deck=><div className="deck" key={deck}>
@@ -122,7 +123,7 @@ export default function Boarding({demo,form}:{demo:boolean;form:string}){
       <div className="legend"><span>Đã lên xe</span><span>Mới nhất</span><span>Chỗ trống</span></div>
     </section>
     <section className="ticket" ref={ticket} aria-label="Tình hình đăng ký">
-      <div className="status"><b className={demo||error||!snapshot?'off':''}>{status}</b><small>{!demo&&snapshot?.updated?`Cập nhật ${clock(snapshot.updated)}`:''}</small><button title="Làm mới danh sách" aria-label="Làm mới danh sách" disabled={isValidating} onClick={()=>update()}><RefreshCw size={17}/></button></div>
+      <div className="status"><b className={statusClass}>{status}</b><small>{!demo&&snapshot?.updated?`Cập nhật ${clock(snapshot.updated)}`:''}</small><button title="Làm mới danh sách" aria-label="Làm mới danh sách" disabled={isValidating} onClick={()=>update()}><RefreshCw size={17}/></button></div>
       <div className="count"><strong>{snapshot?count:'--'}</strong>/{capacity}</div>
       <h2>Hành khách đã lên xe</h2>
       <progress max={capacity} value={count} aria-label="Tiến độ đăng ký"/>
